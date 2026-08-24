@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网课笔记官 · AI Agent 展示</title>
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --ink: #1a2233;
+    --muted: #5b6472;
+    --brand: #4f46e5;
+    --brand2: #7c3aed;
+    --line: #e6e8ef;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.7;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+
+  .hero { padding: 96px 0 72px; text-align: center; }
+  .badge {
+    display: inline-block; padding: 6px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; letter-spacing: .5px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff;
+  }
+  h1 { font-size: 48px; font-weight: 800; margin: 20px 0 12px; letter-spacing: -1px; }
+  .tagline { font-size: 20px; color: var(--muted); margin-bottom: 24px; }
+  .hero .desc { max-width: 640px; margin: 0 auto 28px; color: var(--muted); font-size: 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tag { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); background: var(--card); }
+
+  h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .sec-sub { color: var(--muted); margin-bottom: 32px; font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .card .icon { font-size: 28px; margin-bottom: 12px; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 16px; position: relative; padding-bottom: 24px; }
+  .step:not(:last-child)::before {
+    content: ""; position: absolute; left: 15px; top: 34px; bottom: 0;
+    width: 2px; background: var(--line);
+  }
+  .step .dot {
+    flex: 0 0 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; z-index: 1;
+  }
+  .step h3 { font-size: 16px; margin-bottom: 2px; }
+  .step p { color: var(--muted); font-size: 14px; }
+
+  .case-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .stat { flex: 1 1 140px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; text-align: center; }
+  .stat .num { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 8px 18px; border: 1px solid var(--line); background: var(--card);
+    border-radius: 999px; cursor: pointer; font-size: 14px; color: var(--muted);
+  }
+  .tab-btn.active { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border-color: transparent; }
+  .tab-panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .tab-panel.active { display: block; }
+  .frames-row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .frames-row figure { flex: 1 1 220px; }
+  .frames-row img { width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+  .frames-row figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+  pre.script {
+    background: #0f172a; color: #d7e0f0; border-radius: 10px; padding: 18px;
+    font-size: 13px; overflow-x: auto; white-space: pre-wrap; line-height: 1.6;
+  }
+  .note-block { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 10px; padding: 18px; margin-top: 20px; }
+  .note-block h4 { font-size: 15px; margin-bottom: 8px; }
+
+  .bound { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .bound .card h3 { display: flex; align-items: center; gap: 8px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+  .pill.in { background: var(--ok); } .pill.no { background: var(--danger); } .pill.warn { background: var(--warn); }
+  ul.check { list-style: none; }
+  ul.check li { padding-left: 24px; position: relative; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+  ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  ul.cross { list-style: none; }
+  ul.cross li { padding-left: 24px; position: relative; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+  ul.cross li::before { content: "✕"; position: absolute; left: 0; color: var(--danger); font-weight: 700; }
+
+  .secure {
+    background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #e2e8f0;
+    border-radius: 16px; padding: 28px; text-align: center;
+  }
+  .secure h2 { color: #fff; }
+  .secure p { color: #cbd5e1; max-width: 640px; margin: 12px auto 0; font-size: 15px; }
+
+  footer { text-align: center; padding: 40px 0; color: var(--muted); font-size: 13px; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<div class="hero wrap">
+  <span class="badge">AI AGENT</span>
+  <h1>网课笔记官</h1>
+  <p class="tagline">把「看网课」变成「图文复习笔记」的 AI Agent</p>
+  <p class="desc">收到一段本地网课视频，自动完成逐字稿转写、关键帧抽取、板书 OCR、图文笔记融合，最后交付 Markdown + 公众号可粘贴格式 + 逐字稿 + 关键帧四件套。你只需做最终校对。</p>
+  <div class="tags">
+    <span class="tag">🎙️ 语音转写</span>
+    <span class="tag">🖼️ 关键帧抽取</span>
+    <span class="tag">🔍 OCR 读板书</span>
+    <span class="tag">📝 图文笔记</span>
+    <span class="tag">📤 四件套交付</span>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2>核心能力</h2>
+  <p class="sec-sub">四项能力串成一条完整流水线，把重复劳动交给 Agent。</p>
+  <div class="grid">
+    <div class="card"><div class="icon">🎙️</div><h3>逐字稿转写</h3><p>faster-whisper 中文转写，600s 切块 + 多进程并行，输出带时间戳的完整逐字稿。</p></div>
+    <div class="card"><div class="icon">🖼️</div><h3>关键帧抽取</h3><p>定时抽帧 + 感知哈希去重，自动过滤暗帧/桌面帧，只保留板书页、题目页。</p></div>
+    <div class="card"><div class="icon">🔍</div><h3>OCR 读板书</h3><p>对关键帧逐张 OCR，把题目、选项、答案解析的文字要点提取出来。</p></div>
+    <div class="card"><div class="icon">📝</div><h3>图文笔记融合</h3><p>逐字稿与课件对齐，去口语化但保真，配图 + 出练习题，产出一篇完整复习笔记。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>工作流</h2>
+  <p class="sec-sub">从视频到笔记的 8 个步骤。</p>
+  <div class="flow">
+    <div class="step"><div class="dot">1</div><div><h3>接收视频路径</h3><p>本地视频文件或文件夹，按文件名排序逐个处理。</p></div></div>
+    <div class="step"><div class="dot">2</div><div><h3>验证文件</h3><p>检查路径存在、可读；不存在立即报告，不猜测路径。</p></div></div>
+    <div class="step"><div class="dot">3</div><div><h3>提取音频</h3><p>分离音轨，转 16kHz 单声道。</p></div></div>
+    <div class="step"><div class="dot">4</div><div><h3>逐字稿转写</h3><p>600s 切块 + 3 进程并行，拼接带时间戳全文，自查覆盖度。</p></div></div>
+    <div class="step"><div class="dot">5</div><div><h3>抽取关键帧</h3><p>场景检测 + 去重，筛出板书页、题目页。</p></div></div>
+    <div class="step"><div class="dot">6</div><div><h3>OCR 文字要点</h3><p>逐张读取板书/题目文字。</p></div></div>
+    <div class="step"><div class="dot">7</div><div><h3>对齐融合</h3><p>逐字稿与课件按讲课顺序对齐，补全课件有而讲课略过的内容。</p></div></div>
+    <div class="step"><div class="dot">8</div><div><h3>四件套交付</h3><p>Markdown 笔记 + 公众号/知乎 HTML + 逐字稿 txt + 关键帧目录。</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>真实案例</h2>
+  <p class="sec-sub">一段 95 分钟的 PMP 冲刺刷题课（示例，内容为公开练习题，已脱敏处理路径）。</p>
+  <div class="case-stats">
+    <div class="stat"><div class="num">2395</div><div class="lbl">逐字稿段落</div></div>
+    <div class="stat"><div class="num">95′</div><div class="lbl">视频时长</div></div>
+    <div class="stat"><div class="num">52</div><div class="lbl">抽取关键帧</div></div>
+    <div class="stat"><div class="num">40</div><div class="lbl">题目精讲</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl">交付文件</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="sw(this,'notes')">笔记预览</button>
+    <button class="tab-btn" onclick="sw(this,'script')">逐字稿片段</button>
+    <button class="tab-btn" onclick="sw(this,'frames')">关键帧</button>
+  </div>
+  <div id="notes" class="tab-panel active">
+    <div class="note-block"><h4>第 81 题 · WBS 辞典</h4><p style="font-size:14px;color:var(--muted);">「工作分解到最低级别」说的是 WBS，WBS 最底层是工作包（不是活动）。有了工作包还缺详细描述 → 看 <strong>WBS 辞典</strong>。<strong>答案：D</strong></p></div>
+    <div class="note-block"><h4>第 99 题 · 挣值 SPI / CPI</h4><p style="font-size:14px;color:var(--muted);">SPI 0.75 = 进度落后；CPI 1.25 = 有钱可「花钱买时间」。汇报时要同时说清「状态」和「为何仍受控」。<strong>答案：B</strong></p></div>
+    <div class="note-block"><h4>老师经验（节选）</h4><p style="font-size:14px;color:var(--muted);">① 变更题：出现「与计划/规范不同」→ 走变更流程。② 敏捷没有变更流程，新需求放进待办列表排优先级。③ 迭代评审会 = 演示 + 更新待办列表；回顾会才是改进。④ 风险关键词是「可能」，已成事实就是「问题」。</p></div>
+  </div>
+  <div id="script" class="tab-panel">
+    <pre class="script">[00:00:02 - 00:00:13] 好，各位同学晚上好，我们今天晚上再做两次冲刺刷题…
+[00:00:13 - 00:00:24] 我们先看一下第 81 题，项目经理已经了解到分配给团队的工作已分解到最低级别…
+[00:00:45 - 00:00:51] WBS，WBS 的最底层是什么？
+[00:00:51 - 00:00:56] 其实还可以说工作包嘛，注意啊，不是活动…
+[00:01:24 - 00:01:30] 那这道题目实际上在说 WBS 辞典，WBS 辞典就是针对 WBS 的详细描述…</pre>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px;">← 逐字稿全文共 2395 段，带时间戳，覆盖全程无 60 秒以上空白。</p>
+  </div>
+  <div id="frames" class="tab-panel">
+    <div class="frames-row">
+      <figure><img src="assets/frame-q81.jpg" alt="第81题题目页"><figcaption>第 81 题 · 题目页（OCR 识别）</figcaption></figure>
+      <figure><img src="assets/frame-q84-answer.jpg" alt="第84题答案页"><figcaption>第 84 题 · 答案解析页</figcaption></figure>
+      <figure><img src="assets/frame-q96.jpg" alt="第96题"><figcaption>第 96 题 · 题目页</figcaption></figure>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px;">← 自动从 1140 个采样帧中筛出 52 个画面切换点（题目页 / 解析页）。</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>规范与能力边界</h2>
+  <p class="sec-sub">它擅长什么、不做什么，一目了然。</p>
+  <div class="bound">
+    <div class="card">
+      <h3><span class="pill in">能做</span> 输入范围</h3>
+      <ul class="check">
+        <li>本地视频文件（单个）</li>
+        <li>含多个视频的文件夹（按文件名排序逐个处理）</li>
+        <li>网课、刷题课、讲座等有讲解 + 板书的视频</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="pill in">能做</span> 交付标准</h3>
+      <ul class="check">
+        <li>图文复习笔记（Markdown）</li>
+        <li>公众号 / 知乎可粘贴格式（HTML）</li>
+        <li>带时间戳的逐字稿全文</li>
+        <li>关键帧图片目录</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="pill no">不做</span> 绝不越界</h3>
+      <ul class="cross">
+        <li>不自动发布到任何平台</li>
+        <li>不编造老师没讲的内容</li>
+        <li>不修改、删除原始视频文件</li>
+        <li>不跨任务混入历史素材</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="pill warn">边界</span> 能力边界</h3>
+      <ul class="check">
+        <li>只处理本地视频，不接远程/网盘链接</li>
+        <li>不接 API，他人无法调用</li>
+        <li>专业术语/公式拿不准时标注「存疑」</li>
+        <li>最终校对与公开发布由「人」完成</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="secure">
+    <h2>🛡️ 纯静态 · 零风险</h2>
+    <p>本页面为纯静态展示，无后端、无 API、无数据库。页面上的任何交互都不会被真实执行，不会访问、也不会泄露任何权限或数据。你看到的是脱敏后的演示效果。</p>
+  </div>
+</div></section>
+
+<footer>
+  <p>网课笔记官 · AI Agent 展示页 · 演示内容为公开练习题，已脱敏</p>
+</footer>
+
+<script>
+  function sw(btn, id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+</script>
+</body>
+</html>
